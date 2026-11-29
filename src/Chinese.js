@@ -411,20 +411,14 @@ export default class CalendarChinese {
     gyear = Math.trunc(gyear)
     if (this._cache.ny[gyear]) return this._cache.ny[gyear]
 
-    const sue1 =
-      this._cache.sue[gyear - 1] || solstice.december2(gyear - 1, earth)
-    const sue2 = this._cache.sue[gyear] || solstice.december2(gyear, earth)
-    this._cache.sue[gyear - 1] = sue1
-    this._cache.sue[gyear] = sue2
-
-    const m11n = this.previousNewMoon(this.midnight(sue2 + 1))
-    const m12 = this.nextNewMoon(this.midnight(sue1 + 1))
-    const m13 = this.nextNewMoon(this.midnight(m12 + lunarOffset))
-    this.leapSui = Math.round((m11n - m12) / moonphase.meanLunarMonth) === 12
-    let ny = m13
-
-    if (this.leapSui && (this.isLeapMonth(m12) || this.isLeapMonth(m13))) {
-      ny = this.nextNewMoon(this.midnight(m13 + moonphase.meanLunarMonth / 2))
+    // new year is month 1: two months after month 11 of the previous year,
+    // one more if month 11 or 12 is followed by a leap month
+    const leapIndex = this._leapIndex(gyear - 1)
+    this.leapSui = leapIndex > 0
+    const months = leapIndex === 1 || leapIndex === 2 ? 3 : 2
+    let ny = this._month11(gyear - 1)
+    for (let i = 0; i < months; i++) {
+      ny = this.nextNewMoon(this.midnight(ny + lunarOffset))
     }
     this._cache.ny[gyear] = ny
     return ny
