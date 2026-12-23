@@ -63,6 +63,23 @@ describe('#CalendarKorean', function () {
       })
     })
 
+    describe('timezone change on 1912-01-01', function () {
+      const cal = new CalendarKorean()
+      const tests = [
+        [1911, 12, 31],
+        [1912, 1, 1],
+        [1912, 1, 2],
+        [1912, 1, 18],
+        [1912, 1, 19]
+      ]
+      tests.forEach(function ([year, month, day]) {
+        it([year, month, day].join('-'), function () {
+          cal.fromGregorian(year, month, day)
+          assert.deepStrictEqual(cal.toGregorian(), { year, month, day })
+        })
+      })
+    })
+
     describe('toGregorian', function () {
       tests.forEach(function (t) {
         const [cycle, year, month, leap, day] = t.ch

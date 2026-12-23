@@ -384,6 +384,27 @@ describe('#CalendarChinese', function () {
       })
     })
 
+    // validated against
+    // https://www.hko.gov.hk/en/gts/time/calendar/text/files/T1929e.txt
+    describe('month 11 with timezone change on 1929-01-01', function () {
+      const tests = [
+        { d: [1928, 12, 31], ch: [77, 5, 11, false, 20] },
+        { d: [1929, 1, 1], ch: [77, 5, 11, false, 21] },
+        { d: [1929, 1, 2], ch: [77, 5, 11, false, 22] },
+        { d: [1929, 1, 10], ch: [77, 5, 11, false, 30] },
+        { d: [1929, 1, 11], ch: [77, 5, 12, false, 1] }
+      ]
+      const cal = new CalendarChinese()
+      tests.forEach(function (t) {
+        const [year, month, day] = t.d
+        it(t.d.join('-'), function () {
+          cal.fromGregorian(year, month, day)
+          assert.deepStrictEqual(cal.get(), t.ch)
+          assert.deepStrictEqual(cal.toGregorian(), { year, month, day })
+        })
+      })
+    })
+
     describe('toGregorian', function () {
       tests.forEach(function (t) {
         const [cycle, year, month, leap, day] = t.ch
