@@ -178,7 +178,8 @@ export default class CalendarChinese {
     if (leapIndex > 0 && m >= leapIndex) m--
     this.month = ((m + 10) % 12) + 1
 
-    this.day = 1 + Math.trunc(toFixed(j, 3) - toFixed(nm, 3))
+    // round as the timeshift may change between `nm` and `j`
+    this.day = 1 + Math.round(j - nm)
   }
 
   /**
